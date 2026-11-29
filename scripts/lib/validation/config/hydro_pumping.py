@@ -8,6 +8,8 @@ Hydro pumping configuration, added to the schema as a soft-fork config update.
 See docs in https://pypsa-eur.readthedocs.io/en/latest/validation_dev/#soft_fork_ext
 """
 
+from typing import Self
+
 from pydantic import Field, model_validator
 
 from scripts.lib.validation.config._base import ConfigModel, ConfigUpdater
@@ -43,7 +45,7 @@ class HydroPumpingConfig(ConfigModel):
     )
 
     @model_validator(mode="after")
-    def check_countries(self):
+    def check_countries(self) -> Self:
         if self.enable and not self.countries:
             raise ValueError(
                 "hydro_pumping: `countries` must not be empty if `enable` is true."
@@ -51,7 +53,7 @@ class HydroPumpingConfig(ConfigModel):
         return self
 
     @model_validator(mode="after")
-    def check_capital_cost(self):
+    def check_capital_cost(self) -> Self:
         if self.total_capacity is not None and self.capital_cost > 0:
             raise ValueError(
                 "hydro_pumping: `capital_cost` must be 0 if `total_capacity` is "

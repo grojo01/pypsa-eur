@@ -17,8 +17,10 @@ slices). Annual global constraints apply to every slice in full.
 """
 
 import logging
+from collections.abc import Callable
 from functools import partial
 
+import linopy
 import numpy as np
 import pandas as pd
 import pypsa
@@ -79,10 +81,12 @@ class SliceCheck:
     before the next one starts. Call `check()` once more after the last slice.
     """
 
-    def __init__(self, extra_functionality):
+    def __init__(
+        self, extra_functionality: Callable[[pypsa.Network, pd.Index], None]
+    ) -> None:
         self.extra_functionality = extra_functionality
-        self.model = None
-        self.objectives = []
+        self.model: linopy.Model | None = None
+        self.objectives: list[float] = []
 
     def __call__(self, n: pypsa.Network, snapshots: pd.Index) -> None:
         self.check()
