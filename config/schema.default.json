@@ -3232,7 +3232,7 @@
         }
       }
     },
-    "LoadConfig": {
+    "LoadAnnualTotalsPerCountryConfig": {
       "description": "Configuration for `load` settings.",
       "properties": {
         "fill_gaps": {
@@ -3307,6 +3307,18 @@
               "type": "number"
             }
           }
+        },
+        "annual_totals_per_country": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to a CSV file with columns `country` (two-letter code) and `demand_TWh` (annual electricity demand in TWh). If set, the hourly load of each listed country is scaled so that it sums to `demand_TWh` in every snapshot year; the hourly profile is unchanged and countries not listed keep their load. Requires complete snapshot years and `scaling_factor` 1."
         }
       }
     },
@@ -12995,6 +13007,18 @@
               "type": "number"
             }
           }
+        },
+        "annual_totals_per_country": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to a CSV file with columns `country` (two-letter code) and `demand_TWh` (annual electricity demand in TWh). If set, the hourly load of each listed country is scaled so that it sums to `demand_TWh` in every snapshot year; the hourly profile is unchanged and countries not listed keep their load. Requires complete snapshot years and `scaling_factor` 1."
         }
       }
     },

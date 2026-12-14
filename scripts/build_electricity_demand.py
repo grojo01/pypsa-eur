@@ -253,6 +253,35 @@ def reindex_to_snapshots(
     return load.reindex(index).set_axis(snapshots)
 
 
+def scale_to_annual_totals_per_country(
+    load: pd.DataFrame, totals: pd.Series, drop_leap_day: bool = False
+) -> pd.DataFrame:
+    """
+    Scale the hourly load (MW) of each country in `totals` (TWh) so that it
+    sums to its total in every snapshot year. Other countries keep their load.
+    """
+    if not totals.index.is_unique:
+        raise ValueError(
+            "load: `annual_totals_per_country` lists a country more than once."
+        )
+    years = load.index.year
+    for year, n_hours in load.groupby(years).size().items():
+        leap = pd.Timestamp(str(year)).is_leap_year and not drop_leap_day
+        full = 8784 if leap else 8760
+        if n_hours != full:
+            raise ValueError(
+                f"load: `annual_totals_per_country` needs complete snapshot years, but {year} "
+                f"has {n_hours} of {full} hours."
+            )
+    countries = totals.index.intersection(load.columns)
+    logger.info(f"Scaling load of {', '.join(countries)} to annual totals.")
+    load = load.copy()
+    load[countries] *= (
+        totals[countries] * 1e6 / load[countries].groupby(years).transform("sum")
+    )
+    return load
+
+
 if __name__ == "__main__":
     if "snakemake" not in globals():
         from scripts._helpers import mock_snakemake
@@ -362,5 +391,13 @@ if __name__ == "__main__":
         "`time_shift_for_large_gaps` or modify the `manual_adjustment` function "
         "for implementing the needed load data modifications."
     )
+
+    if snakemake.params.load["annual_totals_per_country"]:
+        totals = pd.read_csv(
+            snakemake.input.annual_totals_per_country, index_col="country"
+        )
+        load = scale_to_annual_totals_per_country(
+            load, totals["demand_TWh"], snakemake.params.drop_leap_day
+        )
 
     load.to_csv(snakemake.output[0])

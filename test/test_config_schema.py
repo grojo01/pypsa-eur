@@ -288,3 +288,11 @@ def test_removed_oetc_section_is_rejected():
 
 def test_empty_oetc_section_from_former_default_is_accepted():
     validate_config({"solving": {"oetc": None}})
+
+
+def test_load_annual_totals_per_country_rejects_scaling_factor():
+    validate_config({"load": {"annual_totals_per_country": "totals.csv"}})
+    with pytest.raises(ValueError, match="scaling_factor"):
+        validate_config(
+            {"load": {"annual_totals_per_country": "totals.csv", "scaling_factor": 1.2}}
+        )

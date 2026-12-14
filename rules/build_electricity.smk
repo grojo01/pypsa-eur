@@ -15,6 +15,10 @@ rule build_electricity_demand:
             or config_provider("load", "prefer_synthetic")(w)
             else []
         ),
+        annual_totals_per_country=branch(
+            config_provider("load", "annual_totals_per_country"),
+            then=config_provider("load", "annual_totals_per_country"),
+        ),
     output:
         resources("electricity_demand.csv"),
     log:
