@@ -540,6 +540,7 @@ load:
   distribution_key:
     gdp: 0.6
     population: 0.4
+  annual_totals_per_country:
 
 # docs in https://pypsa-eur.readthedocs.io/en/latest/configuration/#energy_cf
 energy:
