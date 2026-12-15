@@ -296,3 +296,7 @@ def test_load_annual_totals_per_country_rejects_scaling_factor():
         validate_config(
             {"load": {"annual_totals_per_country": "totals.csv", "scaling_factor": 1.2}}
         )
+
+
+def test_electricity_fixed_capacities_is_accepted():
+    validate_config({"electricity": {"fixed_capacities": "fleet.csv"}})

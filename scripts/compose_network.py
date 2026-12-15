@@ -17,7 +17,8 @@ solved network are carried over as brownfield (`add_brownfield`). Under
 perfect foresight, the horizon is stacked onto the previous composed network
 to form a multi-period network (`prepare_perfect_foresight`). Finally, CO2
 budget constraints and configured adjustments to costs and potentials are
-applied and the network is exported for solving.
+applied, capacities listed in `electricity: fixed_capacities` are fixed
+(`fixed_capacities`), and the network is exported for solving.
 """
 
 import logging
@@ -38,6 +39,7 @@ from scripts.add_electricity import (
     sanitize_locations,
 )
 from scripts.add_existing_baseyear import main as add_existing_capacities
+from scripts.fixed_capacities import fix_capacities
 from scripts.hydro_pumping import add_hydro_pumping
 from scripts.prepare_network import (
     apply_co2_budget_constraints,
@@ -135,6 +137,9 @@ if __name__ == "__main__":
     adjustments = params.adjustments
     maybe_adjust_costs_and_potentials(n, adjustments["electricity"], current_horizon)
     maybe_adjust_costs_and_potentials(n, adjustments["sector"], current_horizon)
+
+    if inputs.get("fixed_capacities"):
+        fix_capacities(n, inputs.fixed_capacities)
 
     sanitize_custom_columns(n)
     sanitize_carriers(n, params.nice_names, params.tech_colors)
