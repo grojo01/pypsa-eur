@@ -240,6 +240,7 @@ def get_run_path(
     rdir: str,
     shared_resources: str | bool,
     exclude_from_shared: list[str],
+    prefix_dir: str = "",
 ) -> str:
     """
     Dynamically provide paths based on shared resources and filename.
@@ -262,6 +263,10 @@ def get_run_path(
         - If boolean, directly specifies if the resource is shared.
     exclude_from_shared: list
         List of filenames to exclude from shared resources. Only relevant if shared_resources is "base".
+    prefix_dir : str
+        Directory of ``run: prefix`` with trailing slash, or "" without prefix.
+        Shared resources are placed in it, so runs only share resources with
+        runs of the same prefix.
 
     Returns
     -------
@@ -302,11 +307,11 @@ def get_run_path(
         )
         if any(prefix in fn for prefix in shared_files) or is_shared:
             is_shared = True
-        rdir = "" if is_shared else rdir
+        rdir = prefix_dir if is_shared else rdir
     elif isinstance(shared_resources, str):
-        rdir = shared_resources + "/"
+        rdir = prefix_dir + shared_resources + "/"
     elif isinstance(shared_resources, bool):
-        rdir = "" if shared_resources else rdir
+        rdir = prefix_dir if shared_resources else rdir
     else:
         raise ValueError(
             "shared_resources must be a boolean, str, or 'base' for special handling."
@@ -320,6 +325,7 @@ def path_provider(
     rdir: str,
     shared_resources: str | bool,
     exclude_from_shared: list[str],
+    prefix_dir: str = "",
 ) -> Callable[[str], str]:
     """
     Returns a partial function that dynamically provides paths based on shared
@@ -337,6 +343,7 @@ def path_provider(
         rdir=rdir,
         shared_resources=shared_resources,
         exclude_from_shared=exclude_from_shared,
+        prefix_dir=prefix_dir,
     )
 
 
