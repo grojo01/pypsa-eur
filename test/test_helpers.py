@@ -7,7 +7,11 @@ import pypsa
 import pytest
 from pydantic import ValidationError
 
-from scripts._helpers import get_temporal_resolution, rename_network_component
+from scripts._helpers import (
+    get_run_path,
+    get_temporal_resolution,
+    rename_network_component,
+)
 from scripts.lib.validation.config.clustering import _TemporalConfig
 
 
@@ -80,3 +84,45 @@ def test_get_temporal_resolution(temporal, expected):
 def test_temporal_config_rejects_invalid_settings(temporal):
     with pytest.raises(ValidationError):
         _TemporalConfig(**temporal)
+
+
+@pytest.mark.parametrize(
+    "fn, shared_resources, expected",
+    [
+        (
+            "networks/clustered.nc",
+            "base",
+            "resources/europe-2019/networks/clustered.nc",
+        ),
+        (
+            "networks/composed_2030.nc",
+            "base",
+            "resources/europe-2019/{run}/networks/composed_2030.nc",
+        ),
+        (
+            "networks/composed_2030.nc",
+            True,
+            "resources/europe-2019/networks/composed_2030.nc",
+        ),
+        (
+            "networks/composed_2030.nc",
+            False,
+            "resources/europe-2019/{run}/networks/composed_2030.nc",
+        ),
+        (
+            "networks/composed_2030.nc",
+            "shared",
+            "resources/europe-2019/shared/networks/composed_2030.nc",
+        ),
+    ],
+)
+def test_get_run_path_keeps_prefix_for_shared_resources(fn, shared_resources, expected):
+    path = get_run_path(
+        fn,
+        dir="resources/",
+        rdir="europe-2019/{run}/",
+        shared_resources=shared_resources,
+        exclude_from_shared=["networks/composed_"],
+        prefix_dir="europe-2019/",
+    )
+    assert path == expected

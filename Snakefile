@@ -49,17 +49,20 @@ scenarios = get_scenarios(run)
 validate_scenarios(config, scenarios)
 
 RDIR = get_rdir(run)
+PREFIX_DIR = f"{run['prefix']}/" if run["prefix"] else ""
 PROJ_DIR = Path(workflow.snakefile).parent
 
 shadow_config = get_shadow(run)
 
 shared_resources = run["shared_resources"]["policy"]
 exclude_from_shared = run["shared_resources"]["exclude"]
-logs = path_provider("logs/", RDIR, shared_resources, exclude_from_shared)
+logs = path_provider("logs/", RDIR, shared_resources, exclude_from_shared, PREFIX_DIR)
 _benchmark_provider = path_provider(
-    "benchmarks/", RDIR, shared_resources, exclude_from_shared
+    "benchmarks/", RDIR, shared_resources, exclude_from_shared, PREFIX_DIR
 )
-resources = path_provider("resources/", RDIR, shared_resources, exclude_from_shared)
+resources = path_provider(
+    "resources/", RDIR, shared_resources, exclude_from_shared, PREFIX_DIR
+)
 scripts = script_path_provider(PROJ_DIR)
 
 
