@@ -10,6 +10,7 @@
 * Fix: Shared resources (`run: shared_resources: policy`) are now stored under `run: prefix`, e.g. `resources/<prefix>/networks/clustered.nc`, as described for `run: prefix`. Before, runs with different prefixes shared and overwrote the same files in `resources/`.
 * Feature: New config key `electricity: fixed_capacities` to fix capacities from a CSV file in `compose_network`, per bus or as a total per country, e.g. to run a fleet from a capacity expansion in another weather year. `get_capacities` in `scripts/fixed_capacities.py` writes the optimal capacities of a solved network in this format.
 * Feature: New config key `load: annual_totals_per_country` to scale the electricity load per country to a given annual demand. It points to a CSV file with columns `country` and `demand_TWh`; the hourly load of each listed country is scaled so that it sums to this value in every snapshot year.
+* Fix: `cluster_network` appends the bus carrier to cluster names only in clusters that mix AC and DC buses, as documented for `clustering: cluster_network: allow_ac_dc_mixing_in_bus_clusters`. Bus names are again of the form `DE0 1` instead of `DE0 1AC`, and a busmap written by `cluster_network` can be read back with `clustering: mode: custom_busmap`.
 
 ## PyPSA-Eur v2026.11.1 (27th November 2026)
 

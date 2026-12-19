@@ -439,7 +439,9 @@ def apply_carrier_mixing_policy(
             "Splitting %s mixed AC/DC clusters by carrier before aggregation.",
             len(mixed_clusters),
         )
-    return busmap.str.cat(carrier_by_bus, sep="")
+    mixed = busmap.isin(mixed_clusters)
+    busmap[mixed] += carrier_by_bus[mixed]
+    return busmap
 
 
 def cluster_regions(
