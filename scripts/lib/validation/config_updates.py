@@ -9,5 +9,6 @@ Any imports included in this file will be automatically registered as config upd
 See the docs for more details: https://pypsa-eur.readthedocs.io/en/latest/validation_dev/#soft_fork_ext
 """
 
+import scripts.lib.validation.config.electricity_fixed_capacities  # noqa: F401
 import scripts.lib.validation.config.hydro_pumping  # noqa: F401
 import scripts.lib.validation.config.load_annual_totals_per_country  # noqa: F401

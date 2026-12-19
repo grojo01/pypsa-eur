@@ -181,6 +181,7 @@ electricity:
     enable: false
     by_country: false
   transmission_limit: vopt
+  fixed_capacities:
 
 # docs in https://pypsa-eur.readthedocs.io/en/latest/configuration/#atlite_cf
 atlite:

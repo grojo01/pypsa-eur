@@ -17,6 +17,7 @@ network is left untouched.
 
 import logging
 
+import numpy as np
 import pandas as pd
 import pypsa
 
@@ -224,19 +225,26 @@ def add_hydro_pumping_constraint(n: pypsa.Network) -> None:
 
     Pumps with fixed ``p_nom`` count with their capacity. If no pump is
     extendable, e.g. when the network is solved again after
-    ``fix_optimal_capacities``, the fixed capacities already hold the total
-    and no constraint is added.
+    ``fix_optimal_capacities`` or the pumps are listed in
+    `electricity: fixed_capacities`, no constraint is added; a warning is
+    logged if the fixed capacities do not sum to `total_capacity`.
     """
     name = "hydro pump total capacity"
     if name not in n.global_constraints.index:
         return
     pumps = n.links.query("carrier == 'hydro pump'")
     ext = pumps.index[pumps.p_nom_extendable]
-    if ext.empty:
-        return
     fixed = pumps.p_nom[~pumps.p_nom_extendable].sum()
+    total = n.global_constraints.at[name, "constant"]
+    if ext.empty:
+        if not np.isclose(fixed, total, rtol=1e-3, atol=1.0):
+            logger.warning(
+                f"hydro_pumping: all pumps are fixed at {fixed:.0f} MW, "
+                f"`total_capacity` of {total:.0f} MW is not applied."
+            )
+        return
     lhs = n.model["Link-p_nom"].sel(name=ext).sum()
     n.model.add_constraints(
-        lhs == n.global_constraints.at[name, "constant"] - fixed,
+        lhs == total - fixed,
         name=f"GlobalConstraint-{name}",
     )
